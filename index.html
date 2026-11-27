@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Dashboard monitoring dan simulasi Smart Safety Kitchen berbasis ESP32 dan MQTT.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <title>Smart Safety Kitchen • IoT</title>
+  <style>
+    :root{--bg:#0b1220;--panel:#131f33;--panel2:#182740;--line:#263751;--text:#edf4ff;--muted:#91a4bf;--cyan:#38bdf8;--green:#34d399;--red:#fb7185;--amber:#fbbf24;--blue:#60a5fa}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#173052 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+    .wrap{max-width:1120px;margin:auto;padding:22px 16px 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#0ea5e9,#2563eb);display:grid;place-items:center;font-size:24px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:900}.brand h1{font-size:clamp(20px,4vw,28px);margin:3px 0 0}.connection{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#111d30;padding:9px 13px;border-radius:30px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#64748b}.dot.ok{background:var(--green);box-shadow:0 0 12px #34d399}.dot.bad{background:var(--red)}
+    .hero{background:linear-gradient(120deg,#142b47,#17243a 65%,#1b2c45);border:1px solid #2c4565;border-radius:22px;padding:21px;margin-bottom:15px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.hero small{color:#a9bdd7;letter-spacing:1.5px;font-weight:700}.hero h2{font-size:clamp(24px,5vw,36px);margin:8px 0}.hero p{margin:0;color:#a9bdd7;font-size:13px}.status{padding:10px 16px;border-radius:12px;font-size:13px;font-weight:900;letter-spacing:.7px;background:#123d31;color:#6ee7b7;border:1px solid #23785d}.status.warn{background:#493516;color:#fcd34d;border-color:#8a6421}.status.danger{background:#4b1d2a;color:#fda4af;border-color:#92384e}.status.neutral{background:#25364c;color:#d3dfef;border-color:#40536d}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{background:linear-gradient(145deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:18px;padding:17px;min-width:0;box-shadow:0 10px 30px #00000018}.wide{grid-column:1/-1}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px}.label{color:var(--muted);font-size:11px;font-weight:850;letter-spacing:1.1px}.ico{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:#1c3552;font-size:18px}.value{font-size:clamp(29px,7vw,48px);font-weight:850;letter-spacing:-1.5px;margin:12px 0 0}.unit{font-size:13px;color:var(--muted);letter-spacing:0}.sub{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}.meter{height:9px;border-radius:20px;background:#26364d;margin-top:15px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#34d399,#fbbf24,#fb7185);border-radius:20px;transition:width .35s}.state{font-size:20px;font-weight:800;margin-top:14px;overflow-wrap:anywhere}.pill{display:inline-flex;align-items:center;gap:7px;border-radius:30px;padding:7px 10px;font-size:11px;font-weight:800;background:#203047;color:#c6d5e8;margin-top:9px}.pill.on{background:#123d31;color:#6ee7b7}.pill.off{background:#293548;color:#a9b7ca}.pill.alert{background:#4b1d2a;color:#fda4af}.smallrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)}
+    .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}.btn{border:1px solid #36516e;background:#1a2b42;color:var(--text);border-radius:12px;padding:12px 11px;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;transition:.15s}.btn:hover:not(:disabled){border-color:var(--cyan);transform:translateY(-1px)}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.active{border-color:var(--cyan);background:#12364c;color:#7dd3fc}.btn.danger{border-color:#824154;background:#3b1b29;color:#fda4af}.btn.good{border-color:#27684f;background:#11382f;color:#6ee7b7}.btn.full{grid-column:1/-1}.note{padding:12px 13px;border:1px solid #5c4a25;background:#2d2618;border-radius:13px;color:#f5d58a;font-size:11px;line-height:1.55;margin-top:13px}.settings{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}.field label{display:block;color:var(--muted);font-size:11px;font-weight:800;margin:0 0 6px}.field input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0c1728;color:var(--text);font:inherit;font-size:12px;outline:none}.field input:focus{border-color:var(--cyan)}.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:17px;padding:0 3px}.help{color:#9db0ca;font-size:11px;line-height:1.6;margin-top:10px}.tag{display:inline-block;background:#203047;padding:4px 8px;border-radius:7px;font-size:10px;color:#bdd0e8;font-weight:800;margin-left:5px}.hide{display:none!important}
+    @media(min-width:720px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gas{grid-column:span 2}.wide{grid-column:span 3}.controls{grid-template-columns:repeat(4,minmax(0,1fr))}.settings{grid-template-columns:1.2fr 1fr auto;align-items:end}}
+    @media(max-width:430px){.wrap{padding:15px 11px 28px}.card{padding:14px}.grid{gap:10px}.state{font-size:18px}.hero{padding:17px}.controls{gap:7px}.btn{padding:11px 7px;font-size:11px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">🛡️</div><div><div class="eyebrow">IOT • MQTT CLOUD</div><h1>Smart Safety Kitchen</h1></div></div>
+    <div class="connection"><span class="dot" id="mqttDot"></span><span id="mqttStatus">Belum terhubung ke broker</span></div>
+  </header>
+
+  <section class="hero">
+    <div><small>SYSTEM OVERVIEW</small><h2>Kitchen Safety Monitor</h2><p>Monitoring sensor dan kontrol simulasi melalui koneksi MQTT</p></div>
+    <div id="mainStatus" class="status neutral">MENUNGGU ESP32</div>
+  </section>
+
+  <section class="grid">
+    <article class="card gas">
+      <div class="cardhead"><span class="label">GAS INDEX • MQ-5</span><span class="ico">〰️</span></div>
+      <div class="value"><span id="gasIndex">--</span> <span class="unit">%</span></div>
+      <div class="sub">Indikator relatif terhadap baseline udara bersih, bukan konsentrasi PPM terkalibrasi.</div>
+      <div class="meter"><div class="fill" id="gasBar"></div></div>
+      <div class="smallrow"><span id="mqReady">Sensor belum terkalibrasi</span><span id="gasAlarm" class="pill off">● NORMAL</span></div>
+      <div class="sub">Tegangan AO: <b id="gasMv">--</b> mV • Baseline: <b id="baselineMv">--</b> mV</div>
+    </article>
+
+    <article class="card"><div class="cardhead"><span class="label">KONDISI SISTEM</span><span class="ico">🚨</span></div><div class="state" id="conditionText">--</div><div class="sub">Status kendali efektif</div><div id="modePill" class="pill off">● MODE: --</div></article>
+    <article class="card"><div class="cardhead"><span class="label">OBJEK / ORANG</span><span class="ico">🧍</span></div><div class="state" id="objectText">--</div><div class="pill off" id="objectPill">● Menunggu sensor</div><div class="sub">Jarak: <span id="distance">--</span> cm</div></article>
+    <article class="card"><div class="cardhead"><span class="label">API / FLAME</span><span class="ico">🔥</span></div><div class="state" id="flameText">--</div><div class="pill off" id="flamePill">● Menunggu sensor</div></article>
+    <article class="card"><div class="cardhead"><span class="label">FAN / KIPAS</span><span class="ico">🌀</span></div><div class="state" id="fanText">--</div><div class="pill off" id="fanPill">● --</div></article>
+    <article class="card"><div class="cardhead"><span class="label">POMPA AIR</span><span class="ico">💧</span></div><div class="state" id="pumpText">--</div><div class="pill off" id="pumpPill">● --</div></article>
+    <article class="card"><div class="cardhead"><span class="label">SERVO</span><span class="ico">⚙️</span></div><div class="state"><span id="servoText">--</span><span class="unit">°</span></div><div class="sub">Sudut perintah servo</div></article>
+    <article class="card"><div class="cardhead"><span class="label">BUZZER</span><span class="ico">🔔</span></div><div class="state" id="buzzerText">--</div><div class="sub">OFF / SLOW / FAST</div></article>
+
+    <article class="card wide">
+      <div class="cardhead"><span class="label">KONTROL MANUAL SIMULASI & MODE AUTO</span><span class="tag">PERINTAH KE ESP32</span></div>
+      <div class="sub">Pilih AUTO untuk mengikuti sensor asli. Untuk uji demonstrasi, pilih SIMULASI AMAN, SIMULASI GAS BOCOR, atau SIMULASI KEBAKARAN. Data sensor tetap berasal dari pembacaan nyata; tombol ini menguji skenario kendali, bukan menciptakan gas atau api.</div>
+      <div class="controls">
+        <button class="btn good" id="autoBtn" disabled onclick="sendAuto()">AUTO SENSOR</button>
+        <button class="btn" id="safeBtn" disabled onclick="sendSimulation('AMAN')">SIMULASI AMAN</button>
+        <button class="btn" id="gasBtn" disabled onclick="sendSimulation('GAS_BOCOR')">SIMULASI GAS BOCOR</button>
+        <button class="btn danger" id="fireBtn" disabled onclick="sendSimulation('KEBAKARAN')">SIMULASI KEBAKARAN</button>
+        <button class="btn full" id="calibrateBtn" disabled onclick="calibrateSensor()">KALIBRASI BASELINE MQ-5 (UDARA BERSIH)</button>
+      </div>
+      <div class="note" id="overrideNote">Simulasi hanya untuk pengujian prototipe. Jika sensor nyata mendeteksi gas/api, kondisi nyata akan mengesampingkan simulasi.</div>
+    </article>
+
+    <article class="card wide">
+      <div class="cardhead"><span class="label">KONEKSI BROKER & PERANGKAT</span><span class="ico">☁️</span></div>
+      <div class="settings">
+        <div class="field"><label for="brokerUrl">MQTT WebSocket URL</label><input id="brokerUrl" value="wss://broker.emqx.io:8084/mqtt" autocomplete="off"></div>
+        <div class="field"><label for="topicRoot">Topic Root (harus sama dengan sketch)</label><input id="topicRoot" value="" placeholder="Salin TOPIC_ROOT dari file .ino" autocomplete="off"></div>
+        <button class="btn active" id="connectBtn" onclick="connectBroker()">HUBUNGKAN</button>
+      </div>
+      <div class="help">Broker gratis untuk prototipe: <b>broker.emqx.io</b>. Web memakai WebSocket TLS (8084), sedangkan sketch ESP32 memakai MQTT TCP (1883, tidak terenkripsi). Broker ini bersifat publik; jangan gunakan untuk aktuator/perangkat keselamatan sungguhan. Topic yang dipakai: <code>TOPIC_ROOT/state</code>, <code>TOPIC_ROOT/cmd</code>, dan <code>TOPIC_ROOT/availability</code>.</div>
+      <div class="smallrow"><span>ESP32: <b id="deviceStatus">BELUM TERDETEKSI</b></span><span>Update terakhir: <b id="lastUpdate">--</b></span></div>
+      <div class="smallrow"><span>Kalibrasi MQ-5: <b id="calibrationStatus">--</b></span><span>Mode: <b id="modeText">--</b></span></div>
+    </article>
+  </section>
+  <footer class="foot"><span>Prototype Smart Safety Kitchen • ESP32 + MQ-5 + MQTT</span><span id="appVersion">Dashboard PWA v1.1</span></footer>
+</main>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const defaults = {
+    broker: 'wss://broker.emqx.io:8084/mqtt',
+    root: ''
+  };
+  $('brokerUrl').value = localStorage.getItem('sk_broker') || defaults.broker;
+  $('topicRoot').value = localStorage.getItem('sk_root') || defaults.root;
+
+  let client = null;
+  let lastStateAt = 0;
+  let lastState = null;
+  let deviceAvailable = false;
+  let stateTopic = '';
+  let availabilityTopic = '';
+  let commandTopic = '';
+  let reconnecting = false;
+
+  const labelCondition = value => ({AMAN:'AMAN',GAS_BOCOR:'GAS BOCOR',KEBAKARAN:'KEBAKARAN',VENTILASI:'VENTILASI',MQ5_PEMANASAN:'MQ-5 PEMANASAN'}[value] || value || '--');
+  const pill = (id, on, goodText, offText, alert=false) => {
+    const el = $(id); el.className = 'pill ' + (alert ? 'alert' : on ? 'on' : 'off');
+    el.textContent = '● ' + (on ? goodText : offText);
+  };
+  const enableControls = enabled => ['autoBtn','safeBtn','gasBtn','fireBtn','calibrateBtn'].forEach(id => $(id).disabled = !enabled);
+  const setBrokerStatus = (text, kind) => {
+    $('mqttStatus').textContent = text;
+    $('mqttDot').className = 'dot ' + (kind || '');
+  };
+  const setTopicFields = () => {
+    const root = $('topicRoot').value.trim().replace(/\/+$/,'');
+    const broker = $('brokerUrl').value.trim();
+    if (!root || !broker) throw new Error('Broker URL dan Topic Root wajib diisi.');
+    stateTopic = root + '/state';
+    commandTopic = root + '/cmd';
+    availabilityTopic = root + '/availability';
+    localStorage.setItem('sk_root', root);
+    localStorage.setItem('sk_broker', broker);
+  };
+
+  window.connectBroker = () => {
+    try { setTopicFields(); } catch (e) { alert(e.message); return; }
+    if (!window.mqtt) { setBrokerStatus('Library MQTT gagal dimuat', 'bad'); return; }
+    if (client) { try { client.end(true); } catch (_) {} client = null; }
+    setBrokerStatus('Menghubungkan broker...', '');
+    enableControls(false);
+    const clientId = 'SK-WEB-' + Math.random().toString(16).slice(2,10);
+    client = window.mqtt.connect($('brokerUrl').value.trim(), {
+      clientId, clean: true, connectTimeout: 10000, keepalive: 30,
+      reconnectPeriod: 3000, resubscribe: true
+    });
+    client.on('connect', () => {
+      setBrokerStatus('Broker MQTT terhubung', 'ok');
+      client.subscribe([stateTopic, availabilityTopic], {qos:0}, err => {
+        if (err) setBrokerStatus('Gagal subscribe topic', 'bad');
+      });
+    });
+    client.on('reconnect', () => setBrokerStatus('Mencoba menghubungkan ulang...', ''));
+    client.on('close', () => { setBrokerStatus('Koneksi broker terputus', 'bad'); enableControls(false); });
+    client.on('error', err => { setBrokerStatus('MQTT error: ' + (err.message || 'koneksi gagal'), 'bad'); });
+    client.on('message', (topic, message) => {
+      let data;
+      try { data = JSON.parse(message.toString()); } catch (_) { return; }
+      if (topic === availabilityTopic) {
+        deviceAvailable = !!data.online;
+        $('deviceStatus').textContent = deviceAvailable ? 'ONLINE' : 'OFFLINE';
+        enableControls(!!client && client.connected && deviceAvailable && lastStateAt && Date.now() - lastStateAt <= 7000);
+        return;
+      }
+      if (topic === stateTopic) {
+        lastStateAt = Date.now(); lastState = data; render(data);
+      }
+    });
+  };
+
+  function publishCommand(payload) {
+    if (!client || !client.connected) { alert('Hubungkan dashboard ke broker terlebih dahulu.'); return; }
+    client.publish(commandTopic, JSON.stringify(payload), {qos:0, retain:false}, err => {
+      if (err) alert('Perintah gagal dikirim: ' + err.message);
+    });
+  }
+  window.sendAuto = () => publishCommand({mode:'AUTO'});
+  window.sendSimulation = scenario => publishCommand({mode:'SIM', scenario});
+  window.calibrateSensor = () => {
+    const ok = confirm('Pastikan MQ-5 sudah panas dan berada di udara bersih, jauh dari kompor/kebocoran gas. Mulai kalibrasi baseline 10 detik?');
+    if (ok) publishCommand({action:'CALIBRATE'});
+  };
+
+  function render(d) {
+    const gas = Number(d.gas_index || 0);
+    $('gasIndex').textContent = d.mq5_ready ? gas.toFixed(1) : '--';
+    $('gasBar').style.width = Math.max(0,Math.min(100,gas)) + '%';
+    $('gasMv').textContent = d.mq5_mv ?? '--';
+    $('baselineMv').textContent = d.mq5_baseline_mv ?? '--';
+    $('mqReady').textContent = d.mq5_calibrating ? 'Sedang mengambil baseline...' : d.mq5_ready ? 'Sensor siap • indeks relatif' : 'Pemanasan / menunggu kalibrasi';
+    $('calibrationStatus').textContent = d.mq5_calibrating ? 'SEDANG KALIBRASI' : d.mq5_ready ? 'SIAP' : d.mq5_calibration_failed ? 'GAGAL - CEK WIRING' : 'PEMANASAN';
+    pill('gasAlarm', !!d.gas_alarm, 'INDIKASI GAS', 'NORMAL', !!d.gas_alarm);
+
+    const condition = labelCondition(d.kondisi);
+    $('conditionText').textContent = condition;
+    $('mainStatus').textContent = condition;
+    $('mainStatus').className = 'status ' + (d.kondisi === 'KEBAKARAN' ? 'danger' : d.kondisi === 'GAS_BOCOR' ? 'warn' : d.kondisi === 'AMAN' ? '' : 'neutral');
+    $('modePill').textContent = '● MODE: ' + (d.mode || '--');
+    $('modePill').className = 'pill ' + (d.mode === 'SIMULASI' ? 'alert' : 'on');
+    $('modeText').textContent = (d.mode || '--') + (d.scenario && d.scenario !== 'AUTO' ? ' / ' + labelCondition(d.scenario) : '');
+
+    $('objectText').textContent = d.objek ? 'ADA ORANG' : 'TIDAK ADA ORANG';
+    $('distance').textContent = d.jarak_cm == null || d.jarak_cm < 0 ? '--' : Number(d.jarak_cm).toFixed(1);
+    pill('objectPill', !!d.objek, 'Orang terdeteksi', 'Area kosong');
+    $('flameText').textContent = d.api ? 'API TERDETEKSI' : 'TIDAK ADA API';
+    pill('flamePill', !!d.api, 'API TERDETEKSI', 'Tidak ada api', !!d.api);
+    $('fanText').textContent = d.fan ? 'ON' : 'OFF'; pill('fanPill',!!d.fan,'Kipas aktif','Kipas mati');
+    $('pumpText').textContent = d.pompa ? 'ON' : 'OFF'; pill('pumpPill',!!d.pompa,'Pompa aktif','Pompa mati');
+    $('servoText').textContent = d.servo ?? '--';
+    $('buzzerText').textContent = d.buzzer || '--';
+
+    $('deviceStatus').textContent = 'ONLINE';
+    $('lastUpdate').textContent = new Date().toLocaleTimeString('id-ID');
+    $('overrideNote').textContent = d.actual_override
+      ? 'PERINGATAN: Sensor nyata mendeteksi gas/api. Pembacaan sensor nyata mengesampingkan simulasi dashboard.'
+      : d.mode === 'SIMULASI'
+        ? 'Mode simulasi aktif: status dan output mengikuti skenario yang dipilih. Data sensor gas/api/objek tetap merupakan pembacaan asli.'
+        : 'Mode AUTO aktif: status dan output mengikuti sensor. Sensor nyata selalu memiliki prioritas di atas simulasi.';
+
+    enableControls(!!client && client.connected && deviceAvailable && Date.now() - lastStateAt <= 7000);
+    $('autoBtn').classList.toggle('active', d.mode === 'AUTO');
+    $('safeBtn').classList.toggle('active', d.mode === 'SIMULASI' && d.scenario === 'AMAN');
+    $('gasBtn').classList.toggle('active', d.mode === 'SIMULASI' && d.scenario === 'GAS_BOCOR');
+    $('fireBtn').classList.toggle('active', d.mode === 'SIMULASI' && d.scenario === 'KEBAKARAN');
+  }
+
+  setInterval(() => {
+    const fresh = !!lastStateAt && Date.now() - lastStateAt <= 7000;
+    if (!fresh) $('deviceStatus').textContent = deviceAvailable ? 'ONLINE / MENUNGGU DATA' : 'OFFLINE / DATA TIDAK MASUK';
+    enableControls(!!client && client.connected && deviceAvailable && fresh);
+  }, 1000);
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+  if ($('topicRoot').value.trim()) {
+    connectBroker();
+  } else {
+    setBrokerStatus('Masukkan Topic Root lalu tekan HUBUNGKAN', '');
+  }
+})();
+</script>
+</body>
+</html>
